@@ -65,6 +65,13 @@ public class MainFrame extends JFrame{
         //表格行数无上线，需要用滚动面板包含
         JScrollPane casesScrollPane = new JScrollPane(showCases);
         getContentPane().add(casesScrollPane, BorderLayout.CENTER);
+
+
+        //创建状态栏
+        statusBar = new JLabel("就绪...");
+        //让内容显示在水平正中间的位置
+        statusBar.setHorizontalAlignment(JLabel.CENTER);
+        getContentPane().add(statusBar, BorderLayout.SOUTH);
     }
 
 
@@ -99,5 +106,6 @@ public class MainFrame extends JFrame{
             };
             tableModel.addRow(rowData);
         }
+        statusBar.setText("共" + cases.size() + "条测试用例");
     }
 }
