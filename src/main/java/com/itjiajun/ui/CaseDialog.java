@@ -179,6 +179,5 @@ public class CaseDialog extends JDialog {
         }catch (Exception e){
             JOptionPane.showMessageDialog(this,"用例添加失败：" + e.getMessage(),"提示",JOptionPane.WARNING_MESSAGE);
         }
-
     }
 }

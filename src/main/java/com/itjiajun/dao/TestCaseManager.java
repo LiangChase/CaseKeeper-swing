@@ -1,6 +1,6 @@
 package com.itjiajun.dao;
 
-import com.itjiajun.domain.Test_Case;
+import com.itjiajun.domain.TestCase;
 import org.apache.ibatis.annotations.*;
 
 import java.util.List;
@@ -8,22 +8,22 @@ import java.util.List;
 @Mapper
 public interface TestCaseManager {
     @Select("select * from test_case")
-    public List<Test_Case> findAll();
+    public List<TestCase> findAll();
 
     @Select("select * from test_case where case_no = #{case_no}")
-    public Test_Case findCaseByCaseNo(String case_no);
+    public TestCase findCaseByCaseNo(String case_no);
 
     @Select("select * from test_case where title LIKE CONCAT('%',#{title},'%')")
-    public List<Test_Case> findCaseByTitle(String title);
+    public List<TestCase> findCaseByTitle(String title);
 
     @Select("select * from test_case where priority = #{priority}")
-    public List<Test_Case> findCaseByPriority(String priority);
+    public List<TestCase> findCaseByPriority(String priority);
 
     @Select("select * from test_case where status = #{status}")
-    public List<Test_Case> findCaseByStatus(String status);
+    public List<TestCase> findCaseByStatus(String status);
 
     @Select("select * from test_case where module = #{module}")
-    public List<Test_Case> findCaseByModule(String module);
+    public List<TestCase> findCaseByModule(String module);
 
     @Insert("insert into test_case(case_no,title,module,priority,precondition,steps,expected,status) values" +
             "(#{case_no},#{title},#{module},#{priority},#{precondition},#{steps},#{expected},#{status})")

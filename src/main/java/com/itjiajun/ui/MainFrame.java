@@ -1,11 +1,15 @@
 package com.itjiajun.ui;
 
 import com.itjiajun.dao.TestCaseManager;
+import com.itjiajun.domain.TestCase;
+import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.util.List;
 
 @Component
 public class MainFrame extends JFrame{
@@ -18,8 +22,10 @@ public class MainFrame extends JFrame{
     private JButton update_Case;            //修改用例按钮
     private JButton sub_Case;           //减少用例按钮
     private JButton execute;            //执行按钮（人工手动执行，后选择通过或未通过，未点击时，用例状态为“未执行”）
+    private JButton executeHistory;         //查看执行历史按钮
 
     private JTable showCases;           //用例展示表格
+    private DefaultTableModel tableModel;           //表格数据模型
 
     private JLabel statusBar;           //状态栏，显示当前有多少个用例了
 
@@ -35,14 +41,30 @@ public class MainFrame extends JFrame{
         update_Case = new JButton("更新用例");
         sub_Case = new JButton("删除用例");
         execute = new JButton("执行用例");
+        executeHistory = new JButton("查看执行历史");
         tools.add(add_Case);
         tools.add(update_Case);
         tools.add(sub_Case);
         tools.add(execute);
+        tools.add(executeHistory);
 
         getContentPane().add(tools, BorderLayout.NORTH);
 
         add_Case.addActionListener(e ->  add_panel());
+
+        //定义用例表列名
+        String[] columns = {"ID","用例编号","用例标题","所属模块","优先级","前置条件","操作步骤","预期结果","状态","创建时间","更新时间"};
+        //设置表格内容不可能直接编辑更改，必须通过业务功能方法
+        tableModel = new DefaultTableModel(columns,0){
+            public boolean isCellEditable(int row,int colume){
+                return false;
+            }
+        };
+        //根据数据模型创建用例展示表格
+        showCases = new JTable(tableModel);
+        //表格行数无上线，需要用滚动面板包含
+        JScrollPane casesScrollPane = new JScrollPane(showCases);
+        getContentPane().add(casesScrollPane, BorderLayout.CENTER);
     }
 
 
@@ -50,5 +72,32 @@ public class MainFrame extends JFrame{
     private void add_panel(){
         CaseDialog caseDialog = new CaseDialog(this,testCaseManager);
         caseDialog.setVisible(true);
+        loadData();
+    }
+
+    @PostConstruct          //不能在构造方法中直接调用loadData，spring是先加载构造方法再自动装配dao的，用此注解在自动装配完后，spring会自动调用
+    //用例表格加载内容函数，将数据库中的用例展示在表格中
+    public void loadData(){
+        //清空原始数据
+        tableModel.setRowCount(0);
+        //开始加载数据
+        List<TestCase> cases = testCaseManager.findAll();
+
+        for (TestCase testCase:cases){
+            Object[] rowData = new Object[]{
+                    testCase.getId(),
+                    testCase.getCase_no(),
+                    testCase.getTitle(),
+                    testCase.getModule(),
+                    testCase.getPriority(),
+                    testCase.getPrecondition(),
+                    testCase.getSteps(),
+                    testCase.getExpected(),
+                    testCase.getStatus(),
+                    testCase.getCreated_at(),
+                    testCase.getUpdated_at()
+            };
+            tableModel.addRow(rowData);
+        }
     }
 }

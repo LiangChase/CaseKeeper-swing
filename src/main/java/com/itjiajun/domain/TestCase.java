@@ -2,7 +2,7 @@ package com.itjiajun.domain;
 
 import java.time.LocalDateTime;
 
-public class Test_Case {
+public class TestCase {
     private int id;               //数据库内部标识
     private String case_no;              //用例编号
     private String title;           //用例标题
@@ -15,9 +15,9 @@ public class Test_Case {
     private LocalDateTime created_at;           //创建时间
     private LocalDateTime updated_at;            //更新时间
 
-    public Test_Case(){}
+    public TestCase(){}
 
-    public Test_Case(String case_no, String title, String module, String priority, String precondition, String steps, String expected) {
+    public TestCase(String case_no, String title, String module, String priority, String precondition, String steps, String expected) {
         this.case_no = case_no;
         this.title = title;
         this.module = module;
