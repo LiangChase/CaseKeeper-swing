@@ -6,7 +6,7 @@ import javax.swing.*;
 import java.awt.*;
 
 //功能窗口，当点击“添加用例”时触发该弹窗
-public class CaseDialog extends JDialog {
+public class CaseAddDialog extends JDialog {
     //引入dao，编写增加用例函数
     TestCaseManager testCaseManager;
     //基础输入框属性
@@ -27,8 +27,8 @@ public class CaseDialog extends JDialog {
     private JButton save;           //保存新增用例
     private JButton cancel;         //取消新增用例
 
-    public CaseDialog(JFrame jFrame,TestCaseManager testCaseManager){
-        super(jFrame,"用例操作界面",true);
+    public CaseAddDialog(JFrame jFrame, TestCaseManager testCaseManager){
+        super(jFrame,"用例添加操作界面",true);
         this.testCaseManager = testCaseManager;
         //整体大容器，纵向排列
         JPanel jPanel = new JPanel();
@@ -165,7 +165,7 @@ public class CaseDialog extends JDialog {
         String expected = caseExpected.getText().trim();
 
         //case_no和title是一个用例的门面，必要有值，所以这里要进行校验和拦截
-        if(no.isEmpty()||title.isEmpty()){
+        if(no == null||no.isBlank()||title == null||title.isBlank()){
             //出现缺少关键值的情况下，弹出弹窗警告
             JOptionPane.showMessageDialog(this,"用例和编号不能为空！","提示",JOptionPane.WARNING_MESSAGE);
             return;

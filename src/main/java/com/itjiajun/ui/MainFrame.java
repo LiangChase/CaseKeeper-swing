@@ -51,6 +51,7 @@ public class MainFrame extends JFrame{
         getContentPane().add(tools, BorderLayout.NORTH);
 
         add_Case.addActionListener(e ->  add_panel());
+        update_Case.addActionListener(e -> update_panel());
 
         //定义用例表列名
         String[] columns = {"ID","用例编号","用例标题","所属模块","优先级","前置条件","操作步骤","预期结果","状态","创建时间","更新时间"};
@@ -77,8 +78,20 @@ public class MainFrame extends JFrame{
 
     //添加用例界面函数，绑定添加用例按钮，点击后触发CaseDialog用例添加操作界面
     private void add_panel(){
-        CaseDialog caseDialog = new CaseDialog(this,testCaseManager);
-        caseDialog.setVisible(true);
+        CaseAddDialog caseAddDialog = new CaseAddDialog(this,testCaseManager);
+        caseAddDialog.setVisible(true);
+        loadData();
+    }
+
+    private void update_panel(){
+        int lineNum = showCases.getSelectedRow();
+        if (lineNum == -1){
+            JOptionPane.showMessageDialog(this,"请单击选中要修改的用例！","提示",JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+        int case_id = (int)showCases.getValueAt(lineNum,0);
+        CaseEditDialog caseEditDialog = new CaseEditDialog(this,testCaseManager,case_id);
+        caseEditDialog.setVisible(true);
         loadData();
     }
 

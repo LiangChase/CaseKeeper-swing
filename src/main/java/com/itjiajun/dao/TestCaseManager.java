@@ -10,6 +10,9 @@ public interface TestCaseManager {
     @Select("select * from test_case")
     public List<TestCase> findAll();
 
+    @Select("select * from test_case where id = #{id}")
+    public TestCase findCaseById(int id);
+
     @Select("select * from test_case where case_no = #{case_no}")
     public TestCase findCaseByCaseNo(String case_no);
 
@@ -36,9 +39,10 @@ public interface TestCaseManager {
             "priority = IFNULL(#{priority},priority)," +
             "precondition = IFNULL(#{precondition},precondition)," +
             "steps = IFNULL(#{steps},steps)," +
-            "expected = IFNULL(#{expected},expected) " +
+            "expected = IFNULL(#{expected},expected)," +
+            "status = IFNULL(#{status},status) " +
             "where id = #{id}")
-    public int updateCase(@Param("id")int id,@Param("case_no")String case_no,@Param("title")String title,@Param("module")String module,@Param("priority")String priority,@Param("precondition")String precondition,@Param("steps")String steps,@Param("expected")String expected);
+    public int updateCase(@Param("id")int id,@Param("case_no")String case_no,@Param("title")String title,@Param("module")String module,@Param("priority")String priority,@Param("precondition")String precondition,@Param("steps")String steps,@Param("expected")String expected,@Param("status")String Status);
 
     @Delete("delete from test_case where id = #{id}")
     public int deleteCaseById(int id);
