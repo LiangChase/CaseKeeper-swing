@@ -53,6 +53,7 @@ public class MainFrame extends JFrame{
         add_Case.addActionListener(e ->  add_panel());
         update_Case.addActionListener(e -> update_panel());
         sub_Case.addActionListener(e -> delete_panel());
+        execute.addActionListener(e -> updateStatus_panel());
 
         //定义用例表列名
         String[] columns = {"ID","用例编号","用例标题","所属模块","优先级","前置条件","操作步骤","预期结果","状态","创建时间","更新时间"};
@@ -107,6 +108,18 @@ public class MainFrame extends JFrame{
         int case_id = (int)showCases.getValueAt(lineNum,0);
         CaseDeleteDialog caseDeleteDialog = new CaseDeleteDialog(this,testCaseManager,case_id);
         caseDeleteDialog.setVisible(true);
+        loadData();
+    }
+
+    private void updateStatus_panel(){
+        int lineNum = showCases.getSelectedRow();
+        if (lineNum == -1){
+            JOptionPane.showMessageDialog(this,"请单击选中要设置执行状态的用例！","提示",JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+        int case_id = (int)showCases.getValueAt(lineNum,0);
+        CaseExecuteStatus caseExecuteStatus = new CaseExecuteStatus(this,testCaseManager,case_id);
+        caseExecuteStatus.setVisible(true);
         loadData();
     }
 
