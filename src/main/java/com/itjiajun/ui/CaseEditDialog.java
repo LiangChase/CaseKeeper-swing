@@ -42,6 +42,7 @@ public class CaseEditDialog extends JDialog{
         //设置页面大小以及出现位置
         setSize(620,450);
         setLocationRelativeTo(jFrame);
+        setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
 
         //创建第一行容器
         JPanel row1 = new JPanel();
