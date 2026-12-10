@@ -3,13 +3,14 @@ package com.itjiajun.ui;
 import com.itjiajun.dao.ExecutionManager;
 import com.itjiajun.dao.TestCaseManager;
 import com.itjiajun.domain.TestCase;
+import com.itjiajun.service.CaseKeeperService;
 
 import javax.swing.*;
 import java.awt.*;
 
 public class CaseExecuteStatus extends JDialog {
     private TestCaseManager testCaseManager;            //引入dao，提供数据库操作通道。调用updateCaseStatus()
-    private ExecutionManager executionManager;          //引入操作历史dao，提供数据库操作通道，用于添加用例运行记录
+    private CaseKeeperService caseKeeperService;        //映入业务方法，包装两个方法，做到一个错，全都不落实的防御部署
 
     private int id;         //用例id，用于绑定将要执行修改状态的用例
 
@@ -20,10 +21,10 @@ public class CaseExecuteStatus extends JDialog {
     private JButton change;         //改变按钮，确定要修改状态，并调用updateCaseStatus()
     private JButton cancel;         //取消按钮，取消修改状态的操作
 
-    public CaseExecuteStatus(JFrame jFrame, TestCaseManager testCaseManager, ExecutionManager executionManager, int id){
+    public CaseExecuteStatus(JFrame jFrame, TestCaseManager testCaseManager, CaseKeeperService caseKeeperService,int id){
         super(jFrame,"用例执行状态操作界面",true);
         this.testCaseManager = testCaseManager;
-        this.executionManager = executionManager;
+        this.caseKeeperService = caseKeeperService;
         this.id = id;
 
         //界面总容器，纵向排列
@@ -50,6 +51,7 @@ public class CaseExecuteStatus extends JDialog {
         //设置自动换行
         caseSteps.setLineWrap(true);
         caseSteps.setWrapStyleWord(true);
+        caseSteps.setEditable(false);
         row2.add(stepsScrollPane);
 
         //第三行：让用户输入执行备注
@@ -58,7 +60,7 @@ public class CaseExecuteStatus extends JDialog {
         row3.add(remarkLabel);
         //第四行：给用户输入备注的输入框
         JPanel row4 = new JPanel();
-        remark = new JTextArea(3,40);           //让用户添加用户执行的备注
+        remark = new JTextArea(3,40);           //让用户添加用例执行的备注
         JScrollPane remarkScrollPane = new JScrollPane(remark);
         //强制让滚动条一直显示
         remarkScrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
@@ -70,7 +72,7 @@ public class CaseExecuteStatus extends JDialog {
         //第五行：状态修改栏，让用户根据用例执行结果选择状态
         JPanel row5 = new JPanel();
         JLabel statusLabel = new JLabel("执行后，用例状态为：");
-        String[] statusArray = {"未执行","通过","未通过"};
+        String[] statusArray = {"通过","未通过"};
         executionStatus = new JComboBox<String>(statusArray);
         row5.add(statusLabel);
         row5.add(executionStatus);
@@ -110,8 +112,9 @@ public class CaseExecuteStatus extends JDialog {
         try {
             String status = (String) executionStatus.getSelectedItem();
             String execution_remark = remark.getText().trim();
-            testCaseManager.updateCaseStatus(id, status);
-            executionManager.addExecution(id,status,execution_remark);
+
+            caseKeeperService.executeCase(id,status,execution_remark);
+
             JOptionPane.showMessageDialog(this,"用例执行状态设置成功，执行已记录","提示",JOptionPane.INFORMATION_MESSAGE);
             dispose();
         }catch (Exception e){
