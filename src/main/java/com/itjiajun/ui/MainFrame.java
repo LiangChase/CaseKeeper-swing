@@ -1,5 +1,6 @@
 package com.itjiajun.ui;
 
+import com.itjiajun.dao.ExecutionManager;
 import com.itjiajun.dao.TestCaseManager;
 import com.itjiajun.domain.TestCase;
 import jakarta.annotation.PostConstruct;
@@ -16,6 +17,9 @@ public class MainFrame extends JFrame{
     //映入测试用例dao操作方法，给用例添加界面提供sql数据库操作通道
     @Autowired
     TestCaseManager testCaseManager;
+
+    @Autowired
+    ExecutionManager executionManager;
 
     private JToolBar tools;         //工具栏
     private JButton add_Case;           //增加用例按钮
@@ -118,7 +122,7 @@ public class MainFrame extends JFrame{
             return;
         }
         int case_id = (int)showCases.getValueAt(lineNum,0);
-        CaseExecuteStatus caseExecuteStatus = new CaseExecuteStatus(this,testCaseManager,case_id);
+        CaseExecuteStatus caseExecuteStatus = new CaseExecuteStatus(this,testCaseManager,executionManager,case_id);
         caseExecuteStatus.setVisible(true);
         loadData();
     }
