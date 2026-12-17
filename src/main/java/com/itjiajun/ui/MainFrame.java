@@ -2,7 +2,6 @@ package com.itjiajun.ui;
 
 import com.itjiajun.dao.ExecutionManager;
 import com.itjiajun.dao.TestCaseManager;
-import com.itjiajun.domain.Execution;
 import com.itjiajun.domain.TestCase;
 import com.itjiajun.service.CaseKeeperService;
 import jakarta.annotation.PostConstruct;
@@ -74,7 +73,27 @@ public class MainFrame extends JFrame{
             }
         };
         //根据数据模型创建用例展示表格
-        showCases = new JTable(tableModel);
+        showCases = new JTable(tableModel){
+            public String getToolTipText(java.awt.event.MouseEvent e){
+                int row = rowAtPoint(e.getPoint());
+                int column = columnAtPoint(e.getPoint());
+                if (row >= 0 && column >= 0){
+                    Object value = getValueAt(row,column);
+                    return value == null ? null : value.toString();
+                }
+                return null;
+            }
+        };
+
+        ToolTipManager.sharedInstance().setInitialDelay(200);           //设置首次显示延迟为200ms，就是停留0.2s后显示
+        ToolTipManager.sharedInstance().setReshowDelay(100);            //移到另一个格子上0.1s后就显示
+
+        showCases.addMouseListener(new java.awt.event.MouseAdapter(){
+            public void mouseClicked(java.awt.event.MouseEvent e){
+                MainFrame.this.showCaseDetails(e);
+            }
+        });
+
         //表格行数无上线，需要用滚动面板包含
         JScrollPane casesScrollPane = new JScrollPane(showCases);
         getContentPane().add(casesScrollPane, BorderLayout.CENTER);
@@ -170,5 +189,17 @@ public class MainFrame extends JFrame{
             tableModel.addRow(rowData);
         }
         statusBar.setText("共" + cases.size() + "条测试用例");
+    }
+
+    private void showCaseDetails(java.awt.event.MouseEvent e){
+        if (e.getClickCount() == 2){            //双击时触发
+            int row = showCases.getSelectedRow();
+            if (row != -1){         //点击的位置不在数据行上时不触发
+                int case_id = (int) showCases.getValueAt(row,0);
+                CaseDetailsDialog caseDetailsDialog = new CaseDetailsDialog(this,testCaseManager,case_id);
+                caseDetailsDialog.setVisible(true);
+                loadData();
+            }
+        }
     }
 }

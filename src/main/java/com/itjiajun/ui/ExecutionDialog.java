@@ -53,12 +53,32 @@ public class ExecutionDialog extends JDialog {
                 return false;
             }
         };
-        executions = new JTable(tableModel);
+        executions = new JTable(tableModel){
+            public String getToolTipText(java.awt.event.MouseEvent e){
+                int row = rowAtPoint(e.getPoint());
+                int column = columnAtPoint(e.getPoint());
+                if (row >= 0 && column >= 0){
+                    Object value = getValueAt(row,column);
+                    return value == null ? null : value.toString();
+                }
+                return null;
+            }
+        };
+
+        ToolTipManager.sharedInstance().setInitialDelay(200);           //设置首次显示延迟为200ms，就是停留0.2s后显示
+        ToolTipManager.sharedInstance().setReshowDelay(100);            //移到另一个格子上0.1s后就显示
+
         //表格行数无上线，需要用滚动面板包含
         JScrollPane executionScrollPane = new JScrollPane(executions);
 
         getContentPane().add(row1,BorderLayout.NORTH);
         getContentPane().add(executionScrollPane, BorderLayout.CENTER);
+
+        executions.addMouseListener(new java.awt.event.MouseAdapter(){
+            public void mouseClicked(java.awt.event.MouseEvent e){
+                ExecutionDialog.this.showExecutionDetails(e);
+            }
+        });
 
         //状态栏
         statusBar = new JLabel("就绪...");
@@ -111,5 +131,18 @@ public class ExecutionDialog extends JDialog {
         ExecutionDeleteDialog executionDeleteDialog = new ExecutionDeleteDialog(this,executionManager,caseKeeperService,id);
         executionDeleteDialog.setVisible(true);
         showExecutions();
+    }
+
+    private void showExecutionDetails(java.awt.event.MouseEvent e){
+        if (e.getClickCount() == 2){            //双击时触发
+            int row = executions.getSelectedRow();
+            if (row != -1){         //点击的位置不在数据行上时不触发
+                int execution_id = (int)executions.getValueAt(row,0);
+                String caseTitle = (String)executions.getValueAt(row,2);
+                ExecutionDetailsDialog executionDetailsDialog = new ExecutionDetailsDialog(this,executionManager,execution_id,caseTitle);
+                executionDetailsDialog.setVisible(true);
+                showExecutions();
+            }
+        }
     }
 }
