@@ -47,6 +47,9 @@ public interface TestCaseManager {
     @Update("UPDATE test_case set status = IFNULL(#{status},status) where id = #{id}")
     public int updateCaseStatus(@Param("id")int id,@Param("status")String status);
 
+    @Update("update test_case set manual_mark = #{mark,jdbcType=INTEGER} where id = #{id}")
+    public int updateManualMark(@Param("id") int id,@Param("mark") Integer mark);
+
     @Delete("delete from test_case where id = #{id}")
     public int deleteCaseById(int id);
 
@@ -55,6 +58,4 @@ public interface TestCaseManager {
 
     @Delete("delete from test_case where title = #{title}")
     public int deleteCaseByTitle(String title);
-
-
 }

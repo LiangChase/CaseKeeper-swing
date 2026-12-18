@@ -1,7 +1,6 @@
 package com.itjiajun;
 
 import com.itjiajun.ui.LoginFrame;
-import com.itjiajun.ui.MainFrame;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.ConfigurableApplicationContext;

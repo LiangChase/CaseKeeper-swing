@@ -14,6 +14,7 @@ public class TestCase {
     private String status;          //用例状态
     private LocalDateTime created_at;           //创建时间
     private LocalDateTime updated_at;            //更新时间
+    private Integer manual_mark;            //标记是自动标注异常还是手动判断异常（异常-->表格标红显示）
 
     public TestCase(){}
 
@@ -111,7 +112,15 @@ public class TestCase {
         return updated_at;
     }
 
-    public void setUpdate_at(LocalDateTime updated_at) {
+    public void setUpdated_at(LocalDateTime updated_at) {
         this.updated_at = updated_at;
+    }
+
+    public Integer getManual_mark() {
+        return manual_mark;
+    }
+
+    public void setManual_mark(Integer manual_mark) {
+        this.manual_mark = manual_mark;
     }
 }

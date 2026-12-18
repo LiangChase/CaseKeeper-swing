@@ -2,6 +2,7 @@ package com.itjiajun.ui;
 
 import com.itjiajun.dao.ExecutionManager;
 import com.itjiajun.dao.TestCaseManager;
+import com.itjiajun.domain.Execution;
 import com.itjiajun.domain.TestCase;
 import com.itjiajun.service.CaseKeeperService;
 import jakarta.annotation.PostConstruct;
@@ -36,6 +37,8 @@ public class MainFrame extends JFrame{
     private DefaultTableModel tableModel;           //表格数据模型
 
     private JLabel statusBar;           //状态栏，显示当前有多少个用例了
+
+    private List<TestCase> cases;            //用于暂存查询出来的所有用例
 
     public MainFrame(){
         //基本大框架设定
@@ -88,9 +91,16 @@ public class MainFrame extends JFrame{
         ToolTipManager.sharedInstance().setInitialDelay(200);           //设置首次显示延迟为200ms，就是停留0.2s后显示
         ToolTipManager.sharedInstance().setReshowDelay(100);            //移到另一个格子上0.1s后就显示
 
+        initTableRenderer();
+
         showCases.addMouseListener(new java.awt.event.MouseAdapter(){
             public void mouseClicked(java.awt.event.MouseEvent e){
-                MainFrame.this.showCaseDetails(e);
+                if (SwingUtilities.isRightMouseButton(e)){
+                    MainFrame.this.markCase(e);
+                }
+                else{
+                    MainFrame.this.showCaseDetails(e);
+                }
             }
         });
 
@@ -170,7 +180,7 @@ public class MainFrame extends JFrame{
         //清空原始数据
         tableModel.setRowCount(0);
         //开始加载数据
-        List<TestCase> cases = testCaseManager.findAll();
+        cases = testCaseManager.findAll();
 
         for (TestCase testCase:cases){
             Object[] rowData = new Object[]{
@@ -200,6 +210,91 @@ public class MainFrame extends JFrame{
                 caseDetailsDialog.setVisible(true);
                 loadData();
             }
+        }
+    }
+
+    //此方法用于判断用例是否需要被自动标注
+    private boolean shouldMarked(TestCase testCase){
+        if (testCase == null){
+            return false;
+        }
+        if (testCase.getManual_mark() != null){
+            return testCase.getManual_mark() == 1;
+        }
+        return "未通过".equals(testCase.getStatus());
+    }
+
+    //渲染方法，定义了上色的规则，决定了上什么颜色
+    private void initTableRenderer(){
+        showCases.setDefaultRenderer(Object.class,new javax.swing.table.DefaultTableCellRenderer(){
+            public java.awt.Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column){
+                java.awt.Component c = super.getTableCellRendererComponent(table,value,isSelected,hasFocus,row,column);
+                //重置成默认颜色，防止串色
+                if (!isSelected){
+                    c.setBackground(table.getBackground());
+                    c.setForeground(table.getForeground());
+                }
+                else {
+                    c.setBackground(table.getSelectionBackground());
+                    c.setForeground(table.getSelectionForeground());
+                }
+
+                if(row >= 0 && row < cases.size()){
+                    TestCase testCase = cases.get(row);
+
+                    if (shouldMarked(testCase)){
+                        if (isSelected){
+                            c.setBackground(new Color(255,180,180));
+                        }
+                        else{
+                            c.setBackground(new Color(255,225,225));
+                        }
+                        c.setForeground(new Color(180,0,0));
+                    }
+                }
+                return c;
+            }
+        });
+    }
+
+    private void markCase(java.awt.event.MouseEvent e){
+        if (SwingUtilities.isRightMouseButton(e)){
+            int row = showCases.rowAtPoint(e.getPoint());           //不能使用getSelectedRow，否则处理的是选择的亮起高亮的用例，而不是鼠标本次右键点击的用例
+            if (row != -1){
+                showCases.setRowSelectionInterval(row,row);
+                int case_id = (int) showCases.getValueAt(row,0);
+                casePopupMenu(e,case_id);
+            }
+        }
+    }
+
+    private void casePopupMenu(java.awt.event.MouseEvent mouseEvent,int id){
+        JPopupMenu jPopupMenu = new JPopupMenu();           //创建菜单容器
+
+        JMenuItem markAbnormal = new JMenuItem("标注异常");         //标注选项
+        JMenuItem cancelMark = new JMenuItem("取消标注");           //取消标注选项
+        JMenuItem restoreAutomaticJudgment = new JMenuItem("恢复自动判定");           //恢复自动判断是否标注选项
+
+        markAbnormal.addActionListener(e -> changeManualMark(id,1));
+        cancelMark.addActionListener(e -> changeManualMark(id,0));
+        restoreAutomaticJudgment.addActionListener(e -> changeManualMark(id,null));
+
+        //将选项加进去
+        jPopupMenu.add(markAbnormal);
+        jPopupMenu.add(cancelMark);
+        jPopupMenu.add(restoreAutomaticJudgment);
+
+        //在当前鼠标右键坐标位置弹出
+        jPopupMenu.show(showCases,mouseEvent.getX(),mouseEvent.getY());
+    }
+
+    private void changeManualMark(int id,Integer manualMark){
+        try{
+            testCaseManager.updateManualMark(id,manualMark);
+            loadData();         //更新用例的需要标注情况，能够根据新的case去判断是否标记异常
+        }
+        catch (Exception e){
+            JOptionPane.showMessageDialog(this,"更新标记失败：" + e.getMessage(),"提示",JOptionPane.WARNING_MESSAGE);
         }
     }
 }
