@@ -1,5 +1,6 @@
 package com.itjiajun;
 
+import com.itjiajun.ui.LoginFrame;
 import com.itjiajun.ui.MainFrame;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -18,8 +19,8 @@ public class CaseKeeperApplication {
 
         //从spring容器中拿出MainFrame界面，否则如果new出来，不在spring管控之下，dao接口的实现对象无法导入
         SwingUtilities.invokeLater(() -> {
-            MainFrame mainFrame = ctx.getBean(MainFrame.class);
-            mainFrame.setVisible(true);
+            LoginFrame loginFrame = ctx.getBean(LoginFrame.class);
+            loginFrame.setVisible(true);
         });
     }
 
