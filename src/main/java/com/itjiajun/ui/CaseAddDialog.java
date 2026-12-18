@@ -168,7 +168,13 @@ public class CaseAddDialog extends JDialog {
         //case_no和title是一个用例的门面，必要有值，所以这里要进行校验和拦截
         if(no == null||no.isBlank()||title == null||title.isBlank()){
             //出现缺少关键值的情况下，弹出弹窗警告
-            JOptionPane.showMessageDialog(this,"用例和编号不能为空！","提示",JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this,"用例编号和标题不能为空！","提示",JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        //去重，caseNo不允许重复
+        if (testCaseManager.findCaseByCaseNo(no) != null){
+            JOptionPane.showMessageDialog(this,"用例编号已存在，不可重复","提示",JOptionPane.WARNING_MESSAGE);
             return;
         }
 

@@ -28,6 +28,7 @@ public class MainFrame extends JFrame{
 
     private JToolBar tools;         //工具栏
     private JButton add_Case;           //增加用例按钮
+    private JButton csvBatchAdd;            //导入csv文件批量添加按钮
     private JButton update_Case;            //修改用例按钮
     private JButton sub_Case;           //减少用例按钮
     private JButton execute;            //执行按钮（人工手动执行，后选择通过或未通过，未点击时，用例状态为“未执行”）
@@ -49,11 +50,13 @@ public class MainFrame extends JFrame{
 
         tools = new JToolBar("工具栏");
         add_Case = new JButton("添加用例");
+        csvBatchAdd = new JButton("csv批量添加用例");
         update_Case = new JButton("更新用例");
         sub_Case = new JButton("删除用例");
         execute = new JButton("执行用例");
         executeHistory = new JButton("查看执行历史");
         tools.add(add_Case);
+        tools.add(csvBatchAdd);
         tools.add(update_Case);
         tools.add(sub_Case);
         tools.add(execute);
@@ -62,6 +65,7 @@ public class MainFrame extends JFrame{
         getContentPane().add(tools, BorderLayout.NORTH);
 
         add_Case.addActionListener(e ->  add_panel());
+        csvBatchAdd.addActionListener(e -> import_panel());
         update_Case.addActionListener(e -> update_panel());
         sub_Case.addActionListener(e -> delete_panel());
         execute.addActionListener(e -> updateStatus_panel());
@@ -296,5 +300,28 @@ public class MainFrame extends JFrame{
         catch (Exception e){
             JOptionPane.showMessageDialog(this,"更新标记失败：" + e.getMessage(),"提示",JOptionPane.WARNING_MESSAGE);
         }
+    }
+
+    private void import_panel(){
+        //文件选择框
+        JFileChooser jFileChooser = new JFileChooser();
+        //设置文件显示过滤，只显示csv文件
+        jFileChooser.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter("CSV文件","csv"));
+        //弹出打开的对话框
+        int result = jFileChooser.showOpenDialog(this);
+        //取消时，退出
+        if (result != JFileChooser.APPROVE_OPTION){
+            return;
+        }
+        java.io.File selectedFile = jFileChooser.getSelectedFile();
+        if (selectedFile == null) {
+            return;
+        }
+        //确定时
+        java.nio.file.Path path = jFileChooser.getSelectedFile().toPath();
+        //开始解析，并获取解析结果
+        String importResult = caseKeeperService.importCasesFromCsv(path);
+        JOptionPane.showMessageDialog(this,importResult,"提示",JOptionPane.INFORMATION_MESSAGE);
+        loadData();
     }
 }
