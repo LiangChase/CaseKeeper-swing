@@ -2,7 +2,6 @@ package com.itjiajun.ui;
 
 import com.itjiajun.dao.ExecutionManager;
 import com.itjiajun.dao.TestCaseManager;
-import com.itjiajun.domain.Execution;
 import com.itjiajun.domain.TestCase;
 import com.itjiajun.service.CaseKeeperService;
 import jakarta.annotation.PostConstruct;
@@ -30,6 +29,8 @@ public class MainFrame extends JFrame{
     private JButton add_Case;           //增加用例按钮
     private JButton csvBatchAdd;            //导入csv文件批量添加按钮
     private JButton update_Case;            //修改用例按钮
+    private JButton find_Case;          //查找用例按钮
+    private JButton showAllCase;            //展示所有用例
     private JButton sub_Case;           //减少用例按钮
     private JButton execute;            //执行按钮（人工手动执行，后选择通过或未通过，未点击时，用例状态为“未执行”）
     private JButton executeHistory;         //查看执行历史按钮
@@ -52,12 +53,16 @@ public class MainFrame extends JFrame{
         add_Case = new JButton("添加用例");
         csvBatchAdd = new JButton("csv批量添加用例");
         update_Case = new JButton("更新用例");
+        find_Case = new JButton("查找用例");
+        showAllCase = new JButton("全部用例");
         sub_Case = new JButton("删除用例");
         execute = new JButton("执行用例");
         executeHistory = new JButton("查看执行历史");
         tools.add(add_Case);
         tools.add(csvBatchAdd);
         tools.add(update_Case);
+        tools.add(find_Case);
+        tools.add(showAllCase);
         tools.add(sub_Case);
         tools.add(execute);
         tools.add(executeHistory);
@@ -67,6 +72,8 @@ public class MainFrame extends JFrame{
         add_Case.addActionListener(e ->  add_panel());
         csvBatchAdd.addActionListener(e -> import_panel());
         update_Case.addActionListener(e -> update_panel());
+        find_Case.addActionListener(e -> find_panel());
+        showAllCase.addActionListener(e -> loadData());
         sub_Case.addActionListener(e -> delete_panel());
         execute.addActionListener(e -> updateStatus_panel());
         executeHistory.addActionListener(e -> execution_panel());
@@ -141,6 +148,20 @@ public class MainFrame extends JFrame{
         loadData();
     }
 
+    //查找用例界面函数，绑定查找用例按钮，点击后出发CaseFindDialog用例查找界面
+    private void find_panel(){
+        CaseFindDialog caseFindDialog = new CaseFindDialog(this,testCaseManager);
+        caseFindDialog.setVisible(true);
+        //查询结束后，获取查询结果
+        List<TestCase> result = caseFindDialog.getResultList();
+        if (result != null){
+            refreshTable(result);
+        }
+        else {
+            JOptionPane.showMessageDialog(this,"未查询到有效用例","提示",JOptionPane.INFORMATION_MESSAGE);
+        }
+    }
+
     //删除用例界面函数，绑定删除用例按钮，点击后触发CaseDeleteDialog用例删除操作界面
     private void delete_panel(){
         int lineNum = showCases.getSelectedRow();
@@ -181,10 +202,14 @@ public class MainFrame extends JFrame{
     @PostConstruct          //不能在构造方法中直接调用loadData，spring是先加载构造方法再自动装配dao的，用此注解在自动装配完后，spring会自动调用
     //用例表格加载内容函数，将数据库中的用例展示在表格中
     public void loadData(){
+        refreshTable(testCaseManager.findAll());
+    }
+
+    private void refreshTable(List<TestCase> list){
         //清空原始数据
         tableModel.setRowCount(0);
         //开始加载数据
-        cases = testCaseManager.findAll();
+        cases = list;
 
         for (TestCase testCase:cases){
             Object[] rowData = new Object[]{

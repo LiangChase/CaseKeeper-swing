@@ -16,6 +16,15 @@ public interface TestCaseManager {
     @Select("select * from test_case where case_no = #{case_no}")
     public TestCase findCaseByCaseNo(String case_no);
 
+    @Select("select * from test_case where case_no like concat('%',#{keyword},'%')")
+    public List<TestCase> fuzzySearchByCaseNo(String keyword);
+
+    @Select("select * from test_case where title like concat('%',#{keyword},'%')")
+    public List<TestCase> fuzzySearchByTitle(String keyword);
+
+    @Select("select * from test_case where case_no like concat('%',#{caseNo_keyword},'%') and title like concat('%',#{title_keyword},'%')")
+    public List<TestCase> fuzzySearchByCaseNoAndTitle(@Param("caseNo_keyword")String caseNo_keyword,@Param("title_keyword")String title_keyword);
+
     @Select("select * from test_case where title LIKE CONCAT('%',#{title},'%')")
     public List<TestCase> findCaseByTitle(String title);
 
