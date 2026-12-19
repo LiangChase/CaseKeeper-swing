@@ -42,6 +42,11 @@ public class MainFrame extends JFrame{
 
     private List<TestCase> cases;            //用于暂存查询出来的所有用例
 
+    private Timer autoRefreshTimer;         //用于实时刷新的定时器
+
+    private volatile boolean isRefreshing = false;         //保证每一次的查库都是完整的
+    private boolean isFind = false;         //用于保证在查找时，状态栏不会乱变
+
     public MainFrame(){
         //基本大框架设定
         setTitle("测试用例管理工具");           //设置标题
@@ -125,6 +130,8 @@ public class MainFrame extends JFrame{
         //让内容显示在水平正中间的位置
         statusBar.setHorizontalAlignment(JLabel.CENTER);
         getContentPane().add(statusBar, BorderLayout.SOUTH);
+
+        startAutoRefresh();
     }
 
 
@@ -155,10 +162,8 @@ public class MainFrame extends JFrame{
         //查询结束后，获取查询结果
         List<TestCase> result = caseFindDialog.getResultList();
         if (result != null){
+            isFind = true;          //设置查询状态，保证状态栏不再变换
             refreshTable(result);
-        }
-        else {
-            JOptionPane.showMessageDialog(this,"未查询到有效用例","提示",JOptionPane.INFORMATION_MESSAGE);
         }
     }
 
@@ -202,6 +207,7 @@ public class MainFrame extends JFrame{
     @PostConstruct          //不能在构造方法中直接调用loadData，spring是先加载构造方法再自动装配dao的，用此注解在自动装配完后，spring会自动调用
     //用例表格加载内容函数，将数据库中的用例展示在表格中
     public void loadData(){
+        isFind = false;         //全量查询，状态栏需要实时刷新
         refreshTable(testCaseManager.findAll());
     }
 
@@ -227,7 +233,7 @@ public class MainFrame extends JFrame{
             };
             tableModel.addRow(rowData);
         }
-        statusBar.setText("共" + cases.size() + "条测试用例");
+        statusBar.setText(setStatusText(cases));
     }
 
     private void showCaseDetails(java.awt.event.MouseEvent e){
@@ -348,5 +354,60 @@ public class MainFrame extends JFrame{
         String importResult = caseKeeperService.importCasesFromCsv(path);
         JOptionPane.showMessageDialog(this,importResult,"提示",JOptionPane.INFORMATION_MESSAGE);
         loadData();
+    }
+
+    //统计总用例中的数量，通过数，未通过数，以及未执行数
+    private String setStatusText(List<TestCase> list){
+        int total = list.size();
+        int pass = 0, fail = 0,wait = 0;            //用于统计通过未通过以及未执行的数量，用于放到状态栏
+
+        for (TestCase testCase : list){
+            String status = testCase.getStatus();
+            if ("通过".equals(status)){
+                pass++;
+            }
+            else if ("未通过".equals(status)){
+                fail++;
+            }
+            else {
+                wait++;
+            }
+        }
+        double rate = total == 0 ? 0 : pass * 100.0 / total;
+        return String.format("共%d条 | 通过%d条 | 未通过%d条 | 未执行%d条 | 通过率%.1f%%",total,pass,fail,wait,rate);
+    }
+
+    //刷新方法
+    private void refresh(){
+        if (isRefreshing || isFind) {
+            return;
+        }
+        isRefreshing = true;
+
+        new SwingWorker<List<TestCase>,Void>(){
+            protected  List<TestCase> doInBackground(){
+                return testCaseManager.findAll();
+            }
+            protected  void done(){
+                try {
+                    List<TestCase> latestList = get();
+                    if (!isFind){
+                        statusBar.setText(setStatusText(latestList));
+                    }
+                }
+                catch (Exception e){
+                //刷新失败，不报错也不弹窗，等待下一次成功即可
+                }
+                finally {
+                    isRefreshing = false;
+                }
+            }
+        }.execute();
+    }
+
+    //定时器函数，负责控制什么时候刷新
+    private void startAutoRefresh(){
+        autoRefreshTimer = new Timer(3000,e -> refresh());
+        autoRefreshTimer.start();
     }
 }
